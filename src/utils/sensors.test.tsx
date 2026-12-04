@@ -31,6 +31,7 @@ describe('extractSensorData', () => {
     ['an empty state', [entity('sensor.washer', '')]],
     ['unknown', [entity('sensor.washer', 'unknown')]],
     ['unavailable', [entity('sensor.washer', 'unavailable')]],
+    ['a dash (washer idle)', [entity('sensor.washer', '-')]],
   ])('hides a hide-when-empty sensor that is %s', (_, data) => {
     expect(visibleKeys(data)).toEqual(['sensor.temperature']);
   });

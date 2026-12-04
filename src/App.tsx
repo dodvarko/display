@@ -1,4 +1,4 @@
-import { HourlyForecast, Sensors } from './components';
+import { HourlyForecast, NowPlaying, Sensors, useNowPlaying } from './components';
 import { useEffect, useState } from 'react';
 import { usePixelShift } from './hooks/usePixelShift.ts';
 
@@ -14,6 +14,7 @@ type Page = 'sensors' | 'weather';
 function App() {
   const [page, setPage] = useState<Page>('sensors');
   const shift = usePixelShift();
+  const nowPlaying = useNowPlaying();
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -27,9 +28,18 @@ function App() {
     <section className="h-screen overflow-hidden"
              style={ { transform: `translate(${ shift.x }px, ${ shift.y }px)` } }>
       {
-        page === 'sensors' &&
+        page === 'sensors' && !nowPlaying &&
         <div className="flex justify-evenly items-center h-full">
           <Sensors/>
+        </div>
+      }
+      {
+        page === 'sensors' && nowPlaying &&
+        <div className="flex flex-col h-full">
+          <div className="flex justify-evenly items-center h-[200px] flex-none">
+            <Sensors compact/>
+          </div>
+          <NowPlaying nowPlaying={ nowPlaying }/>
         </div>
       }
       {

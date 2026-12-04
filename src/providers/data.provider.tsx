@@ -7,6 +7,7 @@ import {
 } from 'home-assistant-js-websocket';
 import { EntityData } from '../types/sensors.ts';
 import { HourlyForecastEntry } from '../types/weather.ts';
+import { mediaEntities } from '../const/media.ts';
 
 const DEFAULT_WEATHER_ENTITY = 'weather.bytecek';
 const FORECAST_RETRY_MS = 60 * 1000;
@@ -38,6 +39,8 @@ const weatherEntity = (): string => {
   // An unset placeholder survives env.sh substitution as the raw DISPLAY_APP_ name.
   return configured?.startsWith('weather.') ? configured : DEFAULT_WEATHER_ENTITY;
 };
+
+const subscribedEntities = new Set([...whitelist, ...mediaEntities]);
 
 /**
  * Runs `action` after `delayMs`, unless the connection was closed or has reconnected meanwhile.
@@ -104,7 +107,7 @@ const connectToHomeAssistant = async (
   }
 
   subscribeEntities(connection, (entities) => {
-    onEntities(Object.entries(entities).filter(([entityId]) => whitelist.includes(entityId)));
+    onEntities(Object.entries(entities).filter(([entityId]) => subscribedEntities.has(entityId)));
   });
 
   // Not awaited: a subscribe in flight during a socket drop never settles, and cleanup needs the connection.

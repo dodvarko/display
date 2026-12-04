@@ -8,8 +8,8 @@ const HEIGHT = 480;
 
 const ICON_Y = 72;
 const ICON_SIZE = 104;
-const TEMPERATURE_LABEL_Y = 182;
-const TEMPERATURE_FONT_SIZE = 68;
+const TEMPERATURE_LABEL_Y = 190;
+const TEMPERATURE_FONT_SIZE = 76;
 const TEMPERATURE_LINE_WIDTH = 6;
 const POINT_RADIUS = 9;
 const RAIN_BASE_Y = 405;
@@ -19,8 +19,8 @@ const RAIN_BAR_CORNER_RADIUS = 6;
 const RAIN_LABEL_GAP = 10;
 const RAIN_FONT_SIZE = 32;
 const MIN_VISIBLE_RAIN_MM = 0.05;
-const HOUR_LABEL_Y = 462;
-const HOUR_FONT_SIZE = 44;
+const HOUR_LABEL_Y = 466;
+const HOUR_FONT_SIZE = 52;
 
 const LAYOUT: ChartLayout = {
   hours: 8,

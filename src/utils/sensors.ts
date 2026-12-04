@@ -1,7 +1,8 @@
 import { Sensors } from '../const/sensors.tsx';
 import { EntityData, Sensor, SensorWithValue } from '../types/sensors.ts';
 
-const EMPTY_STATES = ['', 'unknown', 'unavailable'];
+// The washer's finish-time sensor reports '-' while the washer is idle.
+const EMPTY_STATES = ['', '-', 'unknown', 'unavailable'];
 
 const isEmpty = (value: string | undefined): boolean => value === undefined || EMPTY_STATES.includes(value);
 

@@ -3,13 +3,17 @@ import { formatSensorValue } from '../../utils/sensors.ts';
 
 type SensorProps = {
   sensor: SensorWithValue;
+  /** Smaller, for the top row while the now-playing card is shown. */
+  compact?: boolean;
 }
 
-const Sensor = ({ sensor }: SensorProps) => {
+const Sensor = ({ sensor, compact = false }: SensorProps) => {
   return (
-    <div className="flex flex-col justify-center items-center gap-4">
-      <div className="text-8xl">{ sensor.icon }</div>
-      <h2 className="text-7xl text-neutral-200">{ formatSensorValue(sensor.type, sensor.value) }</h2>
+    <div className={ `flex items-center ${ compact ? 'gap-4' : 'gap-6' }` }>
+      <div className={ compact ? 'text-7xl' : 'text-8xl' }>{ sensor.icon }</div>
+      <h2 className="text-[80px] leading-none text-neutral-200">
+        { formatSensorValue(sensor.type, sensor.value) }
+      </h2>
     </div>
   );
 };
