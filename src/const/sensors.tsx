@@ -1,35 +1,37 @@
 import { Sensor } from '../types/sensors.ts';
-import { LuWashingMachine } from 'react-icons/lu';
-import { MdBalcony } from 'react-icons/md';
-import { IoTimeOutline } from 'react-icons/io5';
-import { PiCouch } from 'react-icons/pi';
-import { WiHumidity } from 'react-icons/wi';
-import { TbTemperatureCelsius } from 'react-icons/tb';
+import {
+  PiClockDuotone,
+  PiDropHalfBottomDuotone,
+  PiHouseLineDuotone,
+  PiWashingMachineDuotone
+} from 'react-icons/pi';
+import { TbBuildingCommunity } from 'react-icons/tb';
 
 export const Sensors: Sensor[] = [
   {
     valueKey: 'sensor.time',
-    icon: <IoTimeOutline/>,
+    icon: <PiClockDuotone className="text-neutral-400"/>,
     type: 'string'
   },
   {
     valueKey: 'sensor.teplomer_obyvak_temperature',
-    icon: <div className="flex flex-row"><TbTemperatureCelsius/><PiCouch/></div>,
+    icon: <PiHouseLineDuotone className="text-amber-400"/>,
     type: 'temperature'
   },
   {
     valueKey: 'sensor.teplomer_obyvak_humidity',
-    icon: <WiHumidity/>,
+    icon: <PiDropHalfBottomDuotone className="text-sky-400"/>,
     type: 'humidity'
   },
   {
     valueKey: 'sensor.teplomer_balkon_temperature',
-    icon: <div className="flex flex-row"><TbTemperatureCelsius/><MdBalcony/></div>,
+    icon: <TbBuildingCommunity className="text-amber-400"/>,
     type: 'temperature'
   },
   {
     valueKey: 'sensor.pracka_finish_time',
-    icon: <LuWashingMachine/>,
-    type: 'string'
+    icon: <PiWashingMachineDuotone className="text-neutral-400"/>,
+    type: 'string',
+    hideWhenEmpty: true
   },
 ];

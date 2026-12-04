@@ -1,17 +1,38 @@
-export type WeatherSensor = {
-  hour_1_temperature: number;
-  hour_1_condition: string;
-  hour_2_temperature: number;
-  hour_2_condition: string;
-  hour_3_temperature: number;
-  hour_3_condition: string;
-  hour_4_temperature: number;
-  hour_4_condition: string;
-  hour_5_temperature: number;
-  hour_5_condition: string;
-}
-export type WeatherForecast = {
-  hour: string;
-  temperature: number;
+/** One hour of a Home Assistant hourly weather forecast (`weather/subscribe_forecast`). */
+export type HourlyForecastEntry = {
+  datetime: string;
   condition: string;
-}
+  temperature: number;
+  precipitation?: number;
+};
+
+export type WeatherIconKind =
+  | 'sun'
+  | 'moon'
+  | 'partly-cloudy'
+  | 'cloud'
+  | 'rain'
+  | 'snow'
+  | 'storm'
+  | 'fog'
+  | 'wind'
+  | 'exceptional'
+  | 'unknown';
+
+export type HourlyChartColumn = {
+  datetime: string;
+  x: number;
+  icon: WeatherIconKind;
+  hourLabel: string;
+  temperatureLabel: string;
+  temperatureY: number;
+  precipitation: number;
+  rainHeight: number;
+};
+
+export type HourlyChart = {
+  columnWidth: number;
+  columns: HourlyChartColumn[];
+  /** SVG polyline `points` for the temperature line. */
+  temperaturePoints: string;
+};
