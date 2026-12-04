@@ -7,6 +7,8 @@ export type Sensor = {
   icon: ReactElement;
   valueKey: string;
   type: string;
+  /** Hide the sensor while its state is missing, empty, unknown or unavailable. */
+  hideWhenEmpty?: boolean;
 }
 
 export type SensorWithValue = Sensor & {

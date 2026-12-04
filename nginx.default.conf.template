@@ -23,13 +23,6 @@ text/plain text/xml;
     rewrite ^(.+)$ /index.html last;
   }
 
-  location /plants/ {
-    root /mounted;
-    autoindex on; # Optional: Enables directory listing for debugging
-    access_log /var/log/nginx/plants_access.log;
-    error_log /var/log/nginx/plants_error.log;
-  }
-
   location = /index.html {
     add_header Cache-Control "no-store";
     root  /usr/share/nginx/html;

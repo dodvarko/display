@@ -1,39 +1,40 @@
-import { Plants, Sensors, Weather } from './components';
-import { useEffect, useRef, useState } from 'react';
+import { HourlyForecast, Sensors } from './components';
+import { useEffect, useState } from 'react';
+import { usePixelShift } from './hooks/usePixelShift.ts';
 
-const ROTATION_MS = import.meta.env.VITE_ROTATION_SECONDS ? import.meta.env.VITE_ROTATION_SECONDS * 1000 : 30000;
+const DEFAULT_ROTATION_SECONDS = 30;
+const configuredRotationSeconds = Number(import.meta.env.VITE_ROTATION_SECONDS);
+// An unset placeholder survives env.sh substitution as the raw DISPLAY_APP_ name, which is NaN.
+const ROTATION_MS = (Number.isFinite(configuredRotationSeconds) && configuredRotationSeconds > 0
+  ? configuredRotationSeconds
+  : DEFAULT_ROTATION_SECONDS) * 1000;
+
+type Page = 'sensors' | 'weather';
 
 function App() {
-  const intervalRef = useRef<number>();
-  const [screen, setScreen] = useState<number>(0);
+  const [page, setPage] = useState<Page>('sensors');
+  const shift = usePixelShift();
 
   useEffect(() => {
-    intervalRef.current = setInterval(() => {
-      setScreen((screen) => {
-        return screen === 1 ? 0 : 1;
-      });
+    const interval = setInterval(() => {
+      setPage((current) => current === 'sensors' ? 'weather' : 'sensors');
     }, ROTATION_MS);
 
-    return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-      }
-    };
-
+    return () => clearInterval(interval);
   }, []);
 
   return (
-    <section className="grid grid-cols-5 items-center justify-center h-screen">
+    <section className="h-screen overflow-hidden"
+             style={ { transform: `translate(${ shift.x }px, ${ shift.y }px)` } }>
       {
-        screen === 1 &&
-        <>
+        page === 'sensors' &&
+        <div className="flex justify-evenly items-center h-full">
           <Sensors/>
-          <Weather/>
-        </>
+        </div>
       }
       {
-        screen === 0 &&
-        <Plants/>
+        page === 'weather' &&
+        <HourlyForecast/>
       }
     </section>
   );
