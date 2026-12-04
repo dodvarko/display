@@ -3,7 +3,11 @@ import { useMemo } from 'react';
 import { Sensor } from './index.ts';
 import { extractSensorData } from '../../utils/sensors.ts';
 
-const Sensors = () => {
+type SensorsProps = {
+  compact?: boolean;
+};
+
+const Sensors = ({ compact = false }: SensorsProps) => {
   const { data } = useData();
   const sensors = useMemo(() => {
     return extractSensorData(data);
@@ -13,6 +17,7 @@ const Sensors = () => {
     <>
       {
         sensors.map((sensor) => <Sensor sensor={ sensor }
+                                        compact={ compact }
                                         key={ sensor.valueKey }/>)
       }
     </>
