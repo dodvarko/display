@@ -39,6 +39,20 @@ describe('buildHourlyChart', () => {
     expect(chart.columns.map((column) => column.datetime)).toEqual([hourIso(10), hourIso(11), hourIso(12)]);
   });
 
+  test('skips hours without a usable temperature', () => {
+    const forecast = [
+      entry(10),
+      { ...entry(11), temperature: null as unknown as number },
+      { ...entry(12), temperature: undefined as unknown as number },
+      entry(13),
+    ];
+
+    const chart = buildHourlyChart(forecast, NOW, LAYOUT);
+
+    expect(chart.columns.map((column) => column.datetime)).toEqual([hourIso(10), hourIso(13)]);
+    expect(chart.temperaturePoints).not.toContain('NaN');
+  });
+
   test('places columns at the centre of equal-width slots', () => {
     const forecast = [10, 11, 12].map((hour) => entry(hour));
 

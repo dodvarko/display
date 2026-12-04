@@ -25,9 +25,10 @@ const HOUR_FONT_SIZE = 44;
 const LAYOUT: ChartLayout = {
   hours: 8,
   width: WIDTH,
+  // The tallest rain bar plus its label must stay below lineBottom + POINT_RADIUS.
   lineTop: 225,
-  lineBottom: 320,
-  rainMaxHeight: 65,
+  lineBottom: 300,
+  rainMaxHeight: 50,
   rainScaleFloorMm: 2,
 };
 

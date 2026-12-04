@@ -12,7 +12,6 @@ export type ChartLayout = {
   rainScaleFloorMm: number;
 };
 
-const MS_PER_HOUR = 60 * 60 * 1000;
 
 /** Home Assistant weather conditions: https://www.home-assistant.io/integrations/weather/ */
 const CONDITION_ICON_KINDS: Partial<Record<string, WeatherIconKind>> = {
@@ -36,11 +35,14 @@ const CONDITION_ICON_KINDS: Partial<Record<string, WeatherIconKind>> = {
 export const conditionToIconKind = (condition: string): WeatherIconKind =>
   CONDITION_ICON_KINDS[condition] ?? 'unknown';
 
-const startOfHour = (date: Date): number => Math.floor(date.getTime() / MS_PER_HOUR) * MS_PER_HOUR;
+/** Start of the current local hour (correct for half-hour timezones too). */
+const startOfHour = (date: Date): number => new Date(date).setMinutes(0, 0, 0);
 
 const upcomingHours = (forecast: HourlyForecastEntry[], now: Date, hours: number): HourlyForecastEntry[] => {
   const currentHour = startOfHour(now);
   return forecast
+    // Forecast data comes from HA unvalidated; an hour without a temperature would break the line.
+    .filter((entry) => Number.isFinite(entry.temperature))
     .filter((entry) => new Date(entry.datetime).getTime() >= currentHour)
     .slice(0, hours);
 };

@@ -10,6 +10,7 @@ import { HourlyForecastEntry } from '../types/weather.ts';
 
 const DEFAULT_WEATHER_ENTITY = 'weather.bytecek';
 const FORECAST_RETRY_MS = 60 * 1000;
+const FORECAST_RENEW_MS = 60 * 60 * 1000;
 const RETRY_FOREVER = -1;
 
 export type DataProviderState = {
@@ -39,29 +40,43 @@ const weatherEntity = (): string => {
 };
 
 /**
- * Subscribes to the hourly forecast, retrying until HA accepts. Resubscription after a reconnect is
- * handled by the caller on the connection's `ready` event, because the library's built-in resubscribe
- * gives up for good when the weather integration has not loaded yet after an HA restart.
+ * Runs `action` after `delayMs`, unless the connection was closed or has reconnected meanwhile.
+ * After a reconnect the socket changes and the `ready` handler has already subscribed again.
+ */
+const laterOnSameSocket = (connection: Connection, delayMs: number, action: () => void): void => {
+  const socket = connection.socket;
+  setTimeout(() => {
+    if (!connection.closeRequested && connection.socket === socket) {
+      action();
+    }
+  }, delayMs);
+};
+
+/**
+ * Subscribes to the hourly forecast, retrying until HA accepts, and renews the subscription every
+ * hour. Renewal covers an integration reload, which silently ends HA's forecast listener while the
+ * socket stays up. Resubscription after a reconnect is handled by the caller on the connection's
+ * `ready` event, because the library's built-in resubscribe gives up for good when the weather
+ * integration has not loaded yet after an HA restart.
  */
 const subscribeHourlyForecast = async (
   connection: Connection,
   onForecast: (forecast: HourlyForecastEntry[]) => void,
 ): Promise<void> => {
-  const socket = connection.socket;
+  const resubscribe = () => void subscribeHourlyForecast(connection, onForecast);
   try {
-    await connection.subscribeMessage<ForecastEvent>(
+    const unsubscribe = await connection.subscribeMessage<ForecastEvent>(
       (event) => onForecast(event.forecast ?? []),
       { type: 'weather/subscribe_forecast', entity_id: weatherEntity(), forecast_type: 'hourly' },
       { resubscribe: false },
     );
+    laterOnSameSocket(connection, FORECAST_RENEW_MS, () => {
+      unsubscribe().catch((error: unknown) => console.error('Error renewing the hourly forecast:', error));
+      resubscribe();
+    });
   } catch (error) {
     console.error(`Error subscribing to the hourly forecast of ${ weatherEntity() }, retrying:`, error);
-    setTimeout(() => {
-      // After a reconnect the socket changes and the `ready` handler has already subscribed again.
-      if (!connection.closeRequested && connection.socket === socket) {
-        void subscribeHourlyForecast(connection, onForecast);
-      }
-    }, FORECAST_RETRY_MS);
+    laterOnSameSocket(connection, FORECAST_RETRY_MS, resubscribe);
   }
 };
 
